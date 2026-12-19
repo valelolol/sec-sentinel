@@ -1,0 +1,135 @@
+"""Enrichment and candidate promotion.
+
+The detector keeps a rolling window of events per source IP and decides which
+events deserve classification. Every promoted event becomes a :class:`Candidate`
+with promotion reasons and a snapshot of detector signals; the classifier
+(LLM or rule-based fallback) then judges it with surrounding context.
+
+Candidate rules:
+  * any failed SSH login            -> ``ssh_failed``
+  * any sudo invocation             -> ``sudo`` (+ pattern check on the command)
+  * execve matching dangerous patterns -> ``suspicious_exec``
+  * HTTP path traversal patterns    -> ``suspicious_path``
+  * request rate over threshold     -> ``high_request_rate`` (once per window per IP)
+"""
+
+from __future__ import annotations
+
+import re
+from collections import defaultdict, deque
+from dataclasses import dataclass, field
+
+from .events import Event
+
+DEFAULT_WINDOW_S = 600.0
+DEFAULT_BURST_THRESHOLD = 5   # SSH failures from one IP within the window
+DEFAULT_ENUM_THRESHOLD = 3    # distinct usernames from one IP within the window
+DEFAULT_RATE_THRESHOLD = 15   # HTTP requests from one IP within the window
+
+TRAVERSAL_RE = re.compile(
+    r"(\.\./|%2e%2e|\.\.%2f|/etc/(?:passwd|shadow|group)|wp-config|(^|/)\.env|/\.git/)",
+    re.I,
+)
+
+SUSPICIOUS_EXEC_RE = re.compile(
+    r"(\|\s*[A-Za-z0-9_./-]*(?:ba|z|da|k)?sh\b)"   # pipe into a shell
+    r"|(base64\s+(?:-d|--decode))"                  # base64 decode
+    r"|(nc\s+-[A-Za-z]*e\s)"                        # netcat with -e
+    r"|(/dev/(?:tcp|udp)/)"                         # bash reverse-shell device
+    r"|(mkfs(?:\.\w+)?\s)"                          # filesystem format
+    r"|(dd\s+if=\S+\s+of=/dev/)",                   # raw disk write
+    re.I,
+)
+
+
+@dataclass
+class Candidate:
+    """An event promoted for classification, with why and what the detector saw."""
+
+    event: Event
+    reasons: list[str] = field(default_factory=list)
+    signals: dict = field(default_factory=dict)
+
+
+class Detector:
+    def __init__(
+        self,
+        window_s: float = DEFAULT_WINDOW_S,
+        burst_threshold: int = DEFAULT_BURST_THRESHOLD,
+        enum_threshold: int = DEFAULT_ENUM_THRESHOLD,
+        rate_threshold: int = DEFAULT_RATE_THRESHOLD,
+    ):
+        self.window_s = window_s
+        self.burst_threshold = burst_threshold
+        self.enum_threshold = enum_threshold
+        self.rate_threshold = rate_threshold
+        self._failed: dict[str, deque] = defaultdict(deque)   # ip -> [(ts, user)]
+        self._success: dict[str, float] = {}                   # ip -> latest ts
+        self._requests: dict[str, deque] = defaultdict(deque)  # ip -> [ts]
+        self._rate_cooled: dict[str, float] = {}               # ip -> last rate candidate ts
+        self._max_ts = 0.0
+
+    def _prune(self, ip: str, now: float) -> None:
+        cutoff = now - self.window_s
+        dq = self._failed[ip]
+        while dq and dq[0][0] < cutoff:
+            dq.popleft()
+        rq = self._requests[ip]
+        while rq and rq[0] < cutoff:
+            rq.popleft()
+
+    def process(self, event: Event) -> Candidate | None:
+        """Update rolling state and return a Candidate if the event is promoted."""
+        now = max(self._max_ts, event.timestamp)
+        self._max_ts = now
+        ip = event.fields.get("source_ip", "")
+        etype = event.event_type
+        reasons: list[str] = []
+        signals: dict = {}
+
+        if etype == "ssh_failed" and ip:
+            self._failed[ip].append((event.timestamp, event.fields.get("user", "")))
+            self._prune(ip, now)
+            users = [u for _, u in self._failed[ip]]
+            signals["failed_count"] = len(users)
+            signals["distinct_users"] = len(set(users))
+            last_success = self._success.get(ip, 0.0)
+            signals["recent_success"] = bool(last_success and now - last_success <= self.window_s)
+            reasons.append("ssh_failed")
+
+        elif etype == "ssh_success" and ip:
+            self._success[ip] = event.timestamp
+            return None
+
+        elif etype == "http_request" and ip:
+            self._requests[ip].append(event.timestamp)
+            self._prune(ip, now)
+            signals["request_count"] = len(self._requests[ip])
+            path = event.fields.get("path", "")
+            if TRAVERSAL_RE.search(path):
+                reasons.append("suspicious_path")
+                signals["path"] = path
+            count = signals["request_count"]
+            if (
+                count > self.rate_threshold
+                and now - self._rate_cooled.get(ip, 0.0) > self.window_s
+            ):
+                reasons.append("high_request_rate")
+                self._rate_cooled[ip] = now
+
+        elif etype == "sudo":
+            command = event.fields.get("command", "")
+            reasons.append("sudo")
+            signals["command"] = command
+            if command and SUSPICIOUS_EXEC_RE.search(command):
+                reasons.append("suspicious_command_pattern")
+
+        elif etype == "execve":
+            command = event.fields.get("command", "")
+            if command and SUSPICIOUS_EXEC_RE.search(command):
+                reasons.append("suspicious_exec")
+                signals["command"] = command
+
+        if not reasons:
+            return None
+        return Candidate(event=event, reasons=reasons, signals=signals)
