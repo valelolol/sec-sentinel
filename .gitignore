@@ -1,6 +1,7 @@
 # --- secrets / credentials: never commit ---
 .env
 .env.*
+!.env.example
 *.env
 *.pem
 *.key
@@ -27,3 +28,9 @@ dist/
 build/
 *.log
 .DS_Store
+
+# --- dev environment / runtime output ---
+.venv/
+.pytest_cache/
+reports/
+lab/logs/

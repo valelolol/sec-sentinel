@@ -1,0 +1,29 @@
+#!/bin/sh
+# Portfolio leak guard: block commits containing secrets, private IPs, or .env files.
+set -u
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+
+status=0
+
+# 1) .env files must never be staged (even via git add -f)
+staged=$(git diff --cached --name-only)
+# .env.example / .env.sample / .env.template are placeholder-only and stay allowed;
+# real .env files (and any other .env* variant) remain blocked.
+env_hits=$(printf '%s\n' "$staged" | grep -E '(^|/)\.env|\.env($|\.)' | grep -vE '(^|/)\.env\.(example|sample|template)$' || true)
+if [ -n "$env_hits" ]; then
+  echo "pre-commit: REFUSING - .env file(s) staged:" >&2
+  printf '%s\n' "$env_hits" | sed 's/^/  /' >&2
+  status=1
+fi
+
+# 2) gitleaks over staged content (default secret rules + custom private-IP rule)
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: REFUSING - gitleaks not on PATH (expected ~/.local/bin/gitleaks)" >&2
+  exit 1
+fi
+if ! gitleaks git --staged --config .gitleaks.toml; then
+  echo "pre-commit: REFUSING - gitleaks found a leak (secret or private IP). Redact it; use an inline 'gitleaks:allow' comment only for true false positives." >&2
+  status=1
+fi
+
+exit $status
