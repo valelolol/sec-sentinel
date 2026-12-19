@@ -67,7 +67,7 @@ class Detector:
         self._success: dict[str, float] = {}                   # ip -> latest ts
         self._requests: dict[str, deque] = defaultdict(deque)  # ip -> [ts]
         self._rate_cooled: dict[str, float] = {}               # ip -> last rate candidate ts
-        self._max_ts = 0.0
+        self._ip_max: dict[str, float] = {}                    # ip -> latest ts seen on that stream
 
     def _prune(self, ip: str, now: float) -> None:
         cutoff = now - self.window_s
@@ -80,9 +80,14 @@ class Detector:
 
     def process(self, event: Event) -> Candidate | None:
         """Update rolling state and return a Candidate if the event is promoted."""
-        now = max(self._max_ts, event.timestamp)
-        self._max_ts = now
         ip = event.fields.get("source_ip", "")
+        # Per-source high-water mark. The rolling windows are per-IP, so a
+        # single global max would prune an entire file's events whenever files
+        # are ingested out of chronological order (replay across multiple log
+        # files: e.g. auth.log ending at 16:20 ingested before nginx.log
+        # starting at 15:00 would pin the cutoff past every nginx request).
+        now = max(self._ip_max.get(ip, 0.0), event.timestamp)
+        self._ip_max[ip] = now
         etype = event.event_type
         reasons: list[str] = []
         signals: dict = {}

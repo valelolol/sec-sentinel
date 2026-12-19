@@ -70,6 +70,24 @@ def test_rate_candidate_once_per_window():
     assert rate_cands[0].signals["request_count"] == 16
 
 
+def test_rate_candidate_survives_out_of_order_files():
+    """Regression: replay ingests whole files, so a late-timestamp event from
+    one IP must not pin the window cutoff for another IP's earlier events
+    (a single global high-water mark would prune them all and the rate rule
+    would never fire)."""
+    det = Detector(rate_threshold=15, window_s=600)
+    # A late event on another stream, ingested first (e.g. auth.log tail
+    # ingested before an nginx.log that starts earlier in wall-clock time).
+    det.process(http_request(ip="203.0.113.50", ts=9000.0, path="/late.html"))
+    rate_cands = []
+    for i in range(20):
+        cand = det.process(http_request(ip="203.0.113.5", ts=1000.0 + i, path=f"/article/{i}"))
+        if cand and "high_request_rate" in cand.reasons:
+            rate_cands.append(cand)
+    assert len(rate_cands) == 1
+    assert rate_cands[0].signals["request_count"] == 16
+
+
 def test_sudo_promotes():
     det = Detector()
     cand = det.process(sudo(ts=1000.0))
