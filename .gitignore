@@ -34,3 +34,6 @@ build/
 .pytest_cache/
 reports/
 lab/logs/
+
+# lab artifacts
+lab/captured-*.log

@@ -1,0 +1,35 @@
+# sec-sentinel attack-replay lab.
+#
+# LAB ONLY. This compose file runs an intentionally vulnerable target with
+# live attack traffic (SSH brute force, path traversal, simulated sudo abuse)
+# on an isolated internal network. Nothing is published to the host, and the
+# network is internal: containers cannot reach the internet at runtime.
+#
+# Quick start:
+#   docker compose up --build attacker     # one-shot attack, then exits
+#   docker compose up --build target       # keep target running, watch logs
+#   docker compose logs -f target          # watch auth.log activity
+#   docker compose down                    # teardown
+#
+# Never run this on a machine you care about, and never point sec-sentinel's
+# --enforce mode at anything outside this lab.
+
+services:
+  target:
+    build:
+      context: ./target
+    hostname: web-01
+    networks:
+      - labnet
+
+  attacker:
+    build:
+      context: ./attacker
+    depends_on:
+      - target
+    networks:
+      - labnet
+
+networks:
+  labnet:
+    internal: true

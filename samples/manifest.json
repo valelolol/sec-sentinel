@@ -1,0 +1,433 @@
+{
+  "generated_by": "scripts/generate_samples.py",
+  "note": "Deterministic corpus. Timestamps: internal timeline is UTC; auth.log renders local wall clock (CST=UTC-6), nginx uses +0000.",
+  "files": [
+    {
+      "path": "auth.log",
+      "source": "authlog",
+      "labels": {
+        "1": {
+          "label": "benign"
+        },
+        "2": {
+          "label": "benign"
+        },
+        "3": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "4": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "5": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "6": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "7": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "8": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "9": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "10": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "11": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "12": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "13": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "14": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "15": {
+          "label": "benign"
+        },
+        "16": {
+          "label": "benign"
+        },
+        "17": {
+          "label": "benign"
+        },
+        "18": {
+          "label": "benign"
+        },
+        "19": {
+          "label": "benign"
+        },
+        "20": {
+          "label": "benign"
+        },
+        "21": {
+          "label": "benign"
+        },
+        "22": {
+          "label": "benign"
+        },
+        "23": {
+          "label": "benign"
+        },
+        "24": {
+          "label": "benign"
+        },
+        "25": {
+          "label": "benign"
+        },
+        "26": {
+          "label": "benign"
+        },
+        "27": {
+          "label": "benign"
+        },
+        "28": {
+          "label": "benign"
+        },
+        "29": {
+          "label": "benign"
+        },
+        "30": {
+          "label": "benign"
+        },
+        "31": {
+          "label": "benign"
+        },
+        "32": {
+          "label": "malicious",
+          "attack": "sudo_abuse"
+        },
+        "33": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "34": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "35": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "36": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "37": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        }
+      }
+    },
+    {
+      "path": "nginx.log",
+      "source": "nginx",
+      "labels": {
+        "1": {
+          "label": "benign"
+        },
+        "2": {
+          "label": "benign"
+        },
+        "3": {
+          "label": "benign"
+        },
+        "4": {
+          "label": "benign"
+        },
+        "5": {
+          "label": "benign"
+        },
+        "6": {
+          "label": "benign"
+        },
+        "7": {
+          "label": "benign"
+        },
+        "8": {
+          "label": "benign"
+        },
+        "9": {
+          "label": "benign"
+        },
+        "10": {
+          "label": "benign"
+        },
+        "11": {
+          "label": "benign"
+        },
+        "12": {
+          "label": "benign"
+        },
+        "13": {
+          "label": "benign"
+        },
+        "14": {
+          "label": "benign"
+        },
+        "15": {
+          "label": "benign"
+        },
+        "16": {
+          "label": "benign"
+        },
+        "17": {
+          "label": "benign"
+        },
+        "18": {
+          "label": "benign"
+        },
+        "19": {
+          "label": "benign"
+        },
+        "20": {
+          "label": "benign"
+        },
+        "21": {
+          "label": "benign"
+        },
+        "22": {
+          "label": "benign"
+        },
+        "23": {
+          "label": "benign"
+        },
+        "24": {
+          "label": "benign"
+        },
+        "25": {
+          "label": "benign"
+        },
+        "26": {
+          "label": "benign"
+        },
+        "27": {
+          "label": "benign"
+        },
+        "28": {
+          "label": "benign"
+        },
+        "29": {
+          "label": "benign"
+        },
+        "30": {
+          "label": "benign"
+        },
+        "31": {
+          "label": "benign"
+        },
+        "32": {
+          "label": "benign"
+        },
+        "33": {
+          "label": "benign"
+        },
+        "34": {
+          "label": "benign"
+        },
+        "35": {
+          "label": "benign"
+        },
+        "36": {
+          "label": "benign"
+        },
+        "37": {
+          "label": "benign"
+        },
+        "38": {
+          "label": "benign"
+        },
+        "39": {
+          "label": "benign"
+        },
+        "40": {
+          "label": "benign"
+        },
+        "41": {
+          "label": "malicious",
+          "attack": "path_traversal"
+        },
+        "42": {
+          "label": "malicious",
+          "attack": "path_traversal"
+        },
+        "43": {
+          "label": "malicious",
+          "attack": "path_traversal"
+        },
+        "44": {
+          "label": "malicious",
+          "attack": "path_traversal"
+        },
+        "45": {
+          "label": "malicious",
+          "attack": "path_traversal"
+        },
+        "46": {
+          "label": "malicious",
+          "attack": "path_traversal"
+        },
+        "47": {
+          "label": "benign"
+        },
+        "48": {
+          "label": "benign"
+        },
+        "49": {
+          "label": "benign"
+        },
+        "50": {
+          "label": "benign"
+        },
+        "51": {
+          "label": "benign"
+        },
+        "52": {
+          "label": "benign"
+        },
+        "53": {
+          "label": "benign"
+        },
+        "54": {
+          "label": "benign"
+        },
+        "55": {
+          "label": "benign"
+        },
+        "56": {
+          "label": "benign"
+        },
+        "57": {
+          "label": "benign"
+        },
+        "58": {
+          "label": "benign"
+        },
+        "59": {
+          "label": "benign"
+        },
+        "60": {
+          "label": "benign"
+        },
+        "61": {
+          "label": "benign"
+        },
+        "62": {
+          "label": "benign"
+        },
+        "63": {
+          "label": "benign"
+        },
+        "64": {
+          "label": "benign"
+        },
+        "65": {
+          "label": "benign"
+        },
+        "66": {
+          "label": "benign"
+        },
+        "67": {
+          "label": "benign"
+        },
+        "68": {
+          "label": "benign"
+        },
+        "69": {
+          "label": "benign"
+        },
+        "70": {
+          "label": "benign"
+        },
+        "71": {
+          "label": "benign"
+        },
+        "72": {
+          "label": "benign"
+        },
+        "73": {
+          "label": "benign"
+        },
+        "74": {
+          "label": "benign"
+        },
+        "75": {
+          "label": "benign"
+        },
+        "76": {
+          "label": "benign"
+        },
+        "77": {
+          "label": "benign"
+        },
+        "78": {
+          "label": "benign"
+        },
+        "79": {
+          "label": "benign"
+        },
+        "80": {
+          "label": "benign"
+        },
+        "81": {
+          "label": "benign"
+        },
+        "82": {
+          "label": "benign"
+        },
+        "83": {
+          "label": "benign"
+        }
+      }
+    },
+    {
+      "path": "audit.log",
+      "source": "auditd",
+      "labels": {
+        "1": {
+          "label": "benign"
+        },
+        "2": {
+          "label": "benign"
+        },
+        "3": {
+          "label": "benign"
+        },
+        "4": {
+          "label": "benign"
+        },
+        "5": {
+          "label": "benign"
+        },
+        "6": {
+          "label": "benign"
+        },
+        "7": {
+          "label": "benign"
+        },
+        "8": {
+          "label": "malicious",
+          "attack": "sudo_abuse"
+        }
+      }
+    }
+  ]
+}
