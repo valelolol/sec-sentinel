@@ -1,0 +1,29 @@
+# --- secrets / credentials: never commit ---
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+secrets*
+credentials*
+*credential*
+
+# --- python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# --- node ---
+node_modules/
+
+# --- builds / misc ---
+dist/
+build/
+*.log
+.DS_Store
