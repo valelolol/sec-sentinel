@@ -32,7 +32,10 @@ unpromoted benign event counts as a true negative.
   variants (new encodings, a different renamed binary, stuffing
   distributed across three IPs). It is run **once**, after all round-2
   code was final. No prompt, detector regex, or threshold was tuned
-  against its results.
+  against its results. Corpus quirk: the manifest labels 121 events, but
+  the replay loads 119 because two CRON noise lines have no parser
+  grammar and never reach the detector or the scorer; they are benign,
+  so detection and false-positive metrics are unaffected.
 * `samples_external` was run once after all code was final, before the
   round-2 fixes. The round-2 detector changes (decoding, sudo-equivalent
   check, stuffing signatures) are path/authlog behaviors that the

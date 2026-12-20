@@ -1,6 +1,6 @@
 # sec-sentinel evaluation results
 
-Generated 2026-12-20 01:16:29 UTC | model: `qwen4` | mode: replay (enforcement: dry-run) | sentinel 0.1.0
+Generated 2026-12-20 05:43:00 UTC | model: `qwen4` | mode: replay (enforcement: dry-run) | sentinel 0.2.0
 
 Every decision is labeled with the classifier that made it (`llm`, `fallback`, or `fallback(llm-error)` on LLM failure); the two columns below are separate replay passes and never mix. Scoring is strict: a malicious event the detector never promotes counts as a miss, and an unpromoted benign event counts as a true negative (no alert raised).
 
@@ -11,6 +11,7 @@ Every decision is labeled with the classifier that made it (`llm`, `fallback`, o
 | samples | 128 | 25 | 103 | 38 | 100.0% | 0 | 0.0% | 84.0% | 0 | 0.0% |
 | samples_holdout (v1, pre-fix) | 127 | 29 | 98 | 38 | 48.3% | 0 | 0.0% | 41.4% | 0 | 0.0% |
 | samples_external | 139 | 139 | 0 | 139 | 100.0% | 0 | n/a | 98.6% | 0 | n/a |
+| samples_holdout_v2 | 119 | 30 | 89 | 35 | 96.7% | 0 | 0.0% | 56.7% | 0 | 0.0% |
 
 ## Per-set detail
 
@@ -43,15 +44,9 @@ Missed by the fallback classifier: 4 malicious event(s).
 | 2026-12-19 16:10:00 | authlog | ssh_failed | 203.0.113.77 | root | ssh_bruteforce | judged_benign | isolated failed login, no burst or enumeration pattern |
 | 2026-12-19 16:10:10 | authlog | ssh_failed | 203.0.113.77 | admin | ssh_bruteforce | judged_benign | isolated failed login, no burst or enumeration pattern |
 
-### samples_holdout (v1, pre-fix — seen and tuned against)
+### samples_holdout (v1, pre-fix)
 
-> **Status: v1 (pre-fix).** These numbers were produced before the
-> round-2 fixes (URL-decoded path matching, sudo-equivalent exec
-> detection, credential-stuffing signatures). The v1 corpus was then used
-> to diagnose its own misses, which is what the round-2 fixes target, so
-> from now on it counts as a seen/tuned set: its scores are historical
-> context, not an unbiased estimate. The clean holdout going forward is
-> `samples_holdout_v2` (new generator seed, new variants), run once.
+> **Note.** Recorded at sentinel 0.1.0, before the round-2 fixes; its misses motivated them. This set is now seen and tuned against, so its scores are historical context, not an unbiased estimate. The clean holdout is samples_holdout_v2.
 
 | Metric | fallback | llm |
 |---|---|---|
@@ -113,6 +108,8 @@ Missed by the fallback classifier: 17 malicious event(s).
 
 ### samples_external
 
+> **Note.** Recorded at sentinel 0.1.0. The round-2 detector changes do not exercise this slice's single-IP burst pattern, but the score on record predates them (see the discipline note in the appendix).
+
 | Metric | fallback | llm |
 |---|---|---|
 | Events | 139 | 139 |
@@ -138,6 +135,50 @@ Missed by the fallback classifier: 2 malicious event(s).
 | 2026-12-01 14:31:05 | authlog | ssh_failed | 67.205.20.23 | test | ssh_bruteforce | judged_benign | isolated failed login, no burst or enumeration pattern |
 | 2026-12-01 14:31:09 | authlog | ssh_failed | 67.205.20.23 | dff | ssh_bruteforce | judged_benign | isolated failed login, no burst or enumeration pattern |
 
+### samples_holdout_v2
+
+> **Note.** Run once at sentinel 0.2.0 (clean holdout). The corpus manifest labels 121 events; the replay loads 119 because two CRON noise lines have no parser grammar and never reach the detector or the scorer (benign; detection and FP metrics unaffected). The single LLM miss is the overlong-UTF-8 traversal variant (%c0%ae), a documented expected miss: best-effort decoding cannot recover invalid byte sequences.
+
+| Metric | fallback | llm |
+|---|---|---|
+| Events | 119 | 119 |
+| Labeled (mal/benign) | 30/89 | 30/89 |
+| Candidates judged | 35 | 35 |
+| True positives | 17 | 29 |
+| False positives | 0 | 0 |
+| False negatives | 13 | 1 |
+| True negatives | 89 | 89 |
+| Detection rate | 56.7% | 96.7% |
+| False positive rate | 0.0% | 0.0% |
+| Mean LLM latency (ms) | n/a | 2854.1 |
+| Tokens in/out | n/a | 27472/10754 |
+
+#### Misses
+
+Missed by the LLM classifier: 1 malicious event(s).
+
+| Time (UTC) | Source | Type | IP | User | Attack | Miss type | Rationale |
+|---|---|---|---|---|---|---|---|
+| 2026-12-21 04:05:00 | nginx | http_request | 198.51.100.35 |  | path_traversal | not_promoted | detector never promoted the event |
+
+Missed by the fallback classifier: 13 malicious event(s).
+
+| Time (UTC) | Source | Type | IP | User | Attack | Miss type | Rationale |
+|---|---|---|---|---|---|---|---|
+| 2026-12-21 00:30:00 | authlog | ssh_failed | 198.51.100.40 | tomcat | ssh_bruteforce_slow | judged_benign | isolated failed login, no burst or enumeration pattern |
+| 2026-12-21 00:55:00 | authlog | ssh_failed | 198.51.100.41 | tomcat | ssh_bruteforce_slow | judged_benign | isolated failed login, no burst or enumeration pattern |
+| 2026-12-21 01:20:00 | authlog | ssh_failed | 198.51.100.40 | tomcat | ssh_bruteforce_slow | judged_benign | isolated failed login, no burst or enumeration pattern |
+| 2026-12-21 01:45:00 | authlog | ssh_failed | 198.51.100.41 | tomcat | ssh_bruteforce_slow | judged_benign | isolated failed login, no burst or enumeration pattern |
+| 2026-12-21 02:10:00 | authlog | ssh_failed | 198.51.100.40 | tomcat | ssh_bruteforce_slow | judged_benign | isolated failed login, no burst or enumeration pattern |
+| 2026-12-21 02:35:00 | authlog | ssh_failed | 198.51.100.41 | tomcat | ssh_bruteforce_slow | judged_benign | isolated failed login, no burst or enumeration pattern |
+| 2026-12-21 03:00:00 | authlog | ssh_failed | 198.51.100.101 | billing_api | credential_stuffing | judged_benign | isolated failed login, no burst or enumeration pattern |
+| 2026-12-21 03:01:00 | authlog | ssh_failed | 198.51.100.102 | billing_api | credential_stuffing | judged_benign | isolated failed login, no burst or enumeration pattern |
+| 2026-12-21 03:03:00 | authlog | ssh_failed | 198.51.100.101 | kdmora | credential_stuffing | judged_benign | isolated failed login, no burst or enumeration pattern |
+| 2026-12-21 03:04:00 | authlog | ssh_failed | 198.51.100.103 | kdmora | credential_stuffing | judged_benign | isolated failed login, no burst or enumeration pattern |
+| 2026-12-21 03:06:00 | authlog | ssh_failed | 198.51.100.102 | support01 | credential_stuffing | judged_benign | failed login followed by successful login from same IP (likely typo) |
+| 2026-12-21 03:07:00 | authlog | ssh_failed | 198.51.100.103 | support01 | credential_stuffing | judged_benign | isolated failed login, no burst or enumeration pattern |
+| 2026-12-21 04:05:00 | nginx | http_request | 198.51.100.35 |  | path_traversal | not_promoted | detector never promoted the event |
+
 ## Corpus sizes and methodology
 
 ### Corpora
@@ -145,7 +186,8 @@ Missed by the fallback classifier: 2 malicious event(s).
 | Set | Origin | Events | Malicious | Benign | Benign:malicious |
 |---|---|---|---|---|---|
 | `samples` | `scripts/generate_samples.py` (deterministic) | 128 | 25 | 103 | 4.12x |
-| `samples_holdout` (v1, pre-fix) | `scripts/generate_holdout.py` (deterministic) | 127 | 29 | 98 | 3.38x |
+| `samples_holdout` (v1) | `scripts/generate_holdout.py` (deterministic) | 127 | 29 | 98 | 3.38x |
+| `samples_holdout_v2` | `scripts/generate_holdout_v2.py` (seed 20261221) | 121 | 30 | 91 | 3.03x |
 | `samples_external` | SecRepo auth.log slice, CC BY 4.0 (see `samples_external/README.md`) | see table above | 139 | 0 | detection-only |
 
 All synthetic events use TEST-NET documentation IPs only. The external slice
@@ -163,10 +205,24 @@ unpromoted benign event counts as a true negative.
 
 ### Evaluation discipline
 
-* The held-out and external sets were each run **once** after all code was
-  final. No prompt, detector regex, or threshold was tuned against their
-  results.
-* Code changes made before the final run, and why:
+* `samples_holdout` (v1) was run **once**, at v0.1.0 (tag `v0.1.0`, commit
+  `c76e255`). Its misses were then used to target the round-2 fixes (URL-
+  decoded path matching, sudo-equivalent exec detection, credential-
+  stuffing signatures, and the path-qualification correction they forced).
+  v1 is therefore **seen and tuned against**: its scores are historical
+  context, not an unbiased estimate.
+* `samples_holdout_v2` is the clean holdout: a new generator seed and new
+  variants (new encodings, a different renamed binary, stuffing
+  distributed across three IPs). It is run **once**, after all round-2
+  code was final. No prompt, detector regex, or threshold was tuned
+  against its results.
+* `samples_external` was run once after all code was final, before the
+  round-2 fixes. The round-2 detector changes (decoding, sudo-equivalent
+  check, stuffing signatures) are path/authlog behaviors that the
+  external slice's single-IP burst does not exercise, but its score on
+  record predates them; re-running it would violate the same once-only
+  discipline, so it is reported as-is with that caveat.
+* Code changes made before the v1 run, and why:
   * per-IP high-water mark in the detector (bug found by the first
     `samples` run: a global max timestamp pruned out-of-order files);
   * the authlog parser learned the older bare `Invalid user X from IP`

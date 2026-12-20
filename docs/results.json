@@ -1,15 +1,16 @@
 {
   "meta": {
-    "generated": "2026-12-20 01:16:29 UTC",
+    "generated": "2026-12-20 05:43:00 UTC",
     "corpora": [
       "samples",
       "samples_holdout",
-      "samples_external"
+      "samples_external",
+      "samples_holdout_v2"
     ],
     "mode": "replay",
     "enforcement": "dry-run",
     "model": "qwen4",
-    "sentinel_version": "0.1.0"
+    "sentinel_version": "0.2.0"
   },
   "corpora": {
     "samples": {
@@ -1197,6 +1198,315 @@
         "llm": []
       },
       "note": "Recorded at sentinel 0.1.0. The round-2 detector changes do not exercise this slice's single-IP burst pattern, but the score on record predates them (see the discipline note in the appendix)."
+    },
+    "samples_holdout_v2": {
+      "dir": "samples_holdout_v2",
+      "events_total": 119,
+      "labeled": 119,
+      "malicious": 30,
+      "benign": 89,
+      "runs": {
+        "fallback": {
+          "classifier": "unknown",
+          "events_total": 119,
+          "labeled_events": 119,
+          "malicious_events": 30,
+          "benign_events": 89,
+          "decisions": 35,
+          "tp": 17,
+          "fp": 0,
+          "tn": 89,
+          "fn": 13,
+          "llm_decisions": 0,
+          "llm_error_decisions": 0,
+          "fallback_decisions": 35,
+          "tokens_in": 0,
+          "tokens_out": 0,
+          "latency_ms": [],
+          "mttr_s": [
+            0.004354000091552734,
+            0.004363059997558594,
+            0.004397869110107422,
+            0.0044138431549072266,
+            0.004435300827026367,
+            0.0044400691986083984,
+            0.004439115524291992,
+            0.00444340705871582,
+            0.004446983337402344,
+            0.001725912094116211,
+            0.0017323493957519531,
+            0.0017464160919189453,
+            0.0017516613006591797,
+            0.0017464160919189453,
+            0.0017278194427490234,
+            0.001720428466796875,
+            0.0012938976287841797
+          ],
+          "attack_tp": {
+            "credential_stuffing": 6,
+            "privilege_escalation": 2,
+            "suspicious_exec": 2,
+            "path_traversal": 5,
+            "sensitive_file_access": 2
+          },
+          "attack_fn": {
+            "ssh_bruteforce_slow": 6,
+            "credential_stuffing": 6,
+            "path_traversal": 1
+          },
+          "detection_rate": 0.5666666666666667,
+          "false_positive_rate": 0.0,
+          "mean_latency_ms": null,
+          "mean_mttr_s": 0.0031281499301686008
+        },
+        "llm": {
+          "classifier": "unknown",
+          "events_total": 119,
+          "labeled_events": 119,
+          "malicious_events": 30,
+          "benign_events": 89,
+          "decisions": 35,
+          "tp": 29,
+          "fp": 0,
+          "tn": 89,
+          "fn": 1,
+          "llm_decisions": 35,
+          "llm_error_decisions": 0,
+          "fallback_decisions": 0,
+          "tokens_in": 27472,
+          "tokens_out": 10754,
+          "latency_ms": [
+            3011.4339210558683,
+            3020.6936611793935,
+            1986.9652080815285,
+            1511.335294926539,
+            2008.001534966752,
+            1012.206258950755,
+            979.1494561359286,
+            2967.10751298815,
+            3411.3436739426106,
+            1592.4058051314205,
+            3056.994673097506,
+            3324.6647911146283,
+            4208.488007076085,
+            4501.557638170198,
+            4562.329116044566,
+            3073.453992139548,
+            5040.61429714784,
+            3050.9627738501877,
+            3706.8764730356634,
+            3746.1276170797646,
+            3439.8428678978235,
+            5389.886352000758,
+            3208.0606929957867,
+            2570.285903988406,
+            2101.0311460122466,
+            2820.15906018205,
+            1789.370525162667,
+            2072.2295050509274,
+            2475.5614001769572,
+            2381.542328046635,
+            1771.7322809621692,
+            2020.5018820706755,
+            2430.661133956164,
+            2028.464469127357,
+            3620.7588019315153
+          ],
+          "mttr_s": [
+            3.0170674324035645,
+            6.037877559661865,
+            16.503435850143433,
+            19.91485095024109,
+            24.564480543136597,
+            27.889228343963623,
+            32.09786534309387,
+            36.59953188896179,
+            41.16201329231262,
+            44.235596895217896,
+            49.27636671066284,
+            52.327460527420044,
+            56.034531593322754,
+            59.78080368041992,
+            63.22077226638794,
+            68.61081886291504,
+            71.81900358200073,
+            74.38945627212524,
+            76.49057841300964,
+            79.3108263015747,
+            81.1003065109253,
+            83.1699767112732,
+            85.64575672149658,
+            88.02751040458679,
+            89.7994430065155,
+            91.82012581825256,
+            94.25095176696777,
+            96.27961921691895,
+            99.90006995201111
+          ],
+          "attack_tp": {
+            "ssh_bruteforce_slow": 6,
+            "credential_stuffing": 12,
+            "privilege_escalation": 2,
+            "suspicious_exec": 2,
+            "path_traversal": 5,
+            "sensitive_file_access": 2
+          },
+          "attack_fn": {
+            "path_traversal": 1
+          },
+          "detection_rate": 0.9666666666666667,
+          "false_positive_rate": 0.0,
+          "mean_latency_ms": 2854.0800015907735,
+          "mean_mttr_s": 59.078494014411135
+        }
+      },
+      "misses": {
+        "fallback": [
+          {
+            "timestamp": "2026-12-21 00:30:00",
+            "source": "authlog",
+            "event_type": "ssh_failed",
+            "source_ip": "198.51.100.40",
+            "user": "tomcat",
+            "attack": "ssh_bruteforce_slow",
+            "miss_type": "judged_benign",
+            "rationale": "isolated failed login, no burst or enumeration pattern"
+          },
+          {
+            "timestamp": "2026-12-21 00:55:00",
+            "source": "authlog",
+            "event_type": "ssh_failed",
+            "source_ip": "198.51.100.41",
+            "user": "tomcat",
+            "attack": "ssh_bruteforce_slow",
+            "miss_type": "judged_benign",
+            "rationale": "isolated failed login, no burst or enumeration pattern"
+          },
+          {
+            "timestamp": "2026-12-21 01:20:00",
+            "source": "authlog",
+            "event_type": "ssh_failed",
+            "source_ip": "198.51.100.40",
+            "user": "tomcat",
+            "attack": "ssh_bruteforce_slow",
+            "miss_type": "judged_benign",
+            "rationale": "isolated failed login, no burst or enumeration pattern"
+          },
+          {
+            "timestamp": "2026-12-21 01:45:00",
+            "source": "authlog",
+            "event_type": "ssh_failed",
+            "source_ip": "198.51.100.41",
+            "user": "tomcat",
+            "attack": "ssh_bruteforce_slow",
+            "miss_type": "judged_benign",
+            "rationale": "isolated failed login, no burst or enumeration pattern"
+          },
+          {
+            "timestamp": "2026-12-21 02:10:00",
+            "source": "authlog",
+            "event_type": "ssh_failed",
+            "source_ip": "198.51.100.40",
+            "user": "tomcat",
+            "attack": "ssh_bruteforce_slow",
+            "miss_type": "judged_benign",
+            "rationale": "isolated failed login, no burst or enumeration pattern"
+          },
+          {
+            "timestamp": "2026-12-21 02:35:00",
+            "source": "authlog",
+            "event_type": "ssh_failed",
+            "source_ip": "198.51.100.41",
+            "user": "tomcat",
+            "attack": "ssh_bruteforce_slow",
+            "miss_type": "judged_benign",
+            "rationale": "isolated failed login, no burst or enumeration pattern"
+          },
+          {
+            "timestamp": "2026-12-21 03:00:00",
+            "source": "authlog",
+            "event_type": "ssh_failed",
+            "source_ip": "198.51.100.101",
+            "user": "billing_api",
+            "attack": "credential_stuffing",
+            "miss_type": "judged_benign",
+            "rationale": "isolated failed login, no burst or enumeration pattern"
+          },
+          {
+            "timestamp": "2026-12-21 03:01:00",
+            "source": "authlog",
+            "event_type": "ssh_failed",
+            "source_ip": "198.51.100.102",
+            "user": "billing_api",
+            "attack": "credential_stuffing",
+            "miss_type": "judged_benign",
+            "rationale": "isolated failed login, no burst or enumeration pattern"
+          },
+          {
+            "timestamp": "2026-12-21 03:03:00",
+            "source": "authlog",
+            "event_type": "ssh_failed",
+            "source_ip": "198.51.100.101",
+            "user": "kdmora",
+            "attack": "credential_stuffing",
+            "miss_type": "judged_benign",
+            "rationale": "isolated failed login, no burst or enumeration pattern"
+          },
+          {
+            "timestamp": "2026-12-21 03:04:00",
+            "source": "authlog",
+            "event_type": "ssh_failed",
+            "source_ip": "198.51.100.103",
+            "user": "kdmora",
+            "attack": "credential_stuffing",
+            "miss_type": "judged_benign",
+            "rationale": "isolated failed login, no burst or enumeration pattern"
+          },
+          {
+            "timestamp": "2026-12-21 03:06:00",
+            "source": "authlog",
+            "event_type": "ssh_failed",
+            "source_ip": "198.51.100.102",
+            "user": "support01",
+            "attack": "credential_stuffing",
+            "miss_type": "judged_benign",
+            "rationale": "failed login followed by successful login from same IP (likely typo)"
+          },
+          {
+            "timestamp": "2026-12-21 03:07:00",
+            "source": "authlog",
+            "event_type": "ssh_failed",
+            "source_ip": "198.51.100.103",
+            "user": "support01",
+            "attack": "credential_stuffing",
+            "miss_type": "judged_benign",
+            "rationale": "isolated failed login, no burst or enumeration pattern"
+          },
+          {
+            "timestamp": "2026-12-21 04:05:00",
+            "source": "nginx",
+            "event_type": "http_request",
+            "source_ip": "198.51.100.35",
+            "user": "",
+            "attack": "path_traversal",
+            "miss_type": "not_promoted",
+            "rationale": "detector never promoted the event"
+          }
+        ],
+        "llm": [
+          {
+            "timestamp": "2026-12-21 04:05:00",
+            "source": "nginx",
+            "event_type": "http_request",
+            "source_ip": "198.51.100.35",
+            "user": "",
+            "attack": "path_traversal",
+            "miss_type": "not_promoted",
+            "rationale": "detector never promoted the event"
+          }
+        ]
+      },
+      "note": "Run once at sentinel 0.2.0 (clean holdout). The corpus manifest labels 121 events; the replay loads 119 because two CRON noise lines have no parser grammar and never reach the detector or the scorer (benign; detection and FP metrics unaffected). The single LLM miss is the overlong-UTF-8 traversal variant (%c0%ae), a documented expected miss: best-effort decoding cannot recover invalid byte sequences."
     }
   }
 }
