@@ -9,7 +9,7 @@ Every decision is labeled with the classifier that made it (`llm`, `fallback`, o
 | Set | Events | Malicious | Benign | Candidates | LLM detection | LLM FP | LLM FPR | FB detection | FB FP | FB FPR |
 |---|---|---|---|---|---|---|---|---|---|---|
 | samples | 128 | 25 | 103 | 38 | 100.0% | 0 | 0.0% | 84.0% | 0 | 0.0% |
-| samples_holdout | 127 | 29 | 98 | 38 | 48.3% | 0 | 0.0% | 41.4% | 0 | 0.0% |
+| samples_holdout (v1, pre-fix) | 127 | 29 | 98 | 38 | 48.3% | 0 | 0.0% | 41.4% | 0 | 0.0% |
 | samples_external | 139 | 139 | 0 | 139 | 100.0% | 0 | n/a | 98.6% | 0 | n/a |
 
 ## Per-set detail
@@ -43,7 +43,15 @@ Missed by the fallback classifier: 4 malicious event(s).
 | 2026-12-19 16:10:00 | authlog | ssh_failed | 203.0.113.77 | root | ssh_bruteforce | judged_benign | isolated failed login, no burst or enumeration pattern |
 | 2026-12-19 16:10:10 | authlog | ssh_failed | 203.0.113.77 | admin | ssh_bruteforce | judged_benign | isolated failed login, no burst or enumeration pattern |
 
-### samples_holdout
+### samples_holdout (v1, pre-fix — seen and tuned against)
+
+> **Status: v1 (pre-fix).** These numbers were produced before the
+> round-2 fixes (URL-decoded path matching, sudo-equivalent exec
+> detection, credential-stuffing signatures). The v1 corpus was then used
+> to diagnose its own misses, which is what the round-2 fixes target, so
+> from now on it counts as a seen/tuned set: its scores are historical
+> context, not an unbiased estimate. The clean holdout going forward is
+> `samples_holdout_v2` (new generator seed, new variants), run once.
 
 | Metric | fallback | llm |
 |---|---|---|
@@ -137,7 +145,7 @@ Missed by the fallback classifier: 2 malicious event(s).
 | Set | Origin | Events | Malicious | Benign | Benign:malicious |
 |---|---|---|---|---|---|
 | `samples` | `scripts/generate_samples.py` (deterministic) | 128 | 25 | 103 | 4.12x |
-| `samples_holdout` | `scripts/generate_holdout.py` (deterministic) | 127 | 29 | 98 | 3.38x |
+| `samples_holdout` (v1, pre-fix) | `scripts/generate_holdout.py` (deterministic) | 127 | 29 | 98 | 3.38x |
 | `samples_external` | SecRepo auth.log slice, CC BY 4.0 (see `samples_external/README.md`) | see table above | 139 | 0 | detection-only |
 
 All synthetic events use TEST-NET documentation IPs only. The external slice
