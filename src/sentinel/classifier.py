@@ -31,7 +31,8 @@ Judge whether the candidate is malicious. Important nuances:
   a brute-force / enumeration attack.
 - Path traversal or sensitive-file requests are exploitation attempts.
 - sudo with dangerous commands (pipe-to-shell, reverse shells, disk wipes) is
-  compromise; routine admin sudo (apt, systemctl, journalctl) is normal.
+  compromise; routine administrative sudo (package management, service control,
+  log inspection, backups) is normal.
 - High request volume with normal paths is usually a crawler.
 
 Respond with ONLY a JSON object, no markdown fences:
