@@ -113,30 +113,46 @@ internal network with no published ports.
 
 ## Evaluation
 
-The evaluation corpus in `samples/` is generated deterministically by
-`scripts/generate_samples.py` (byte-identical on every run):
+Three corpora, each labeled before any model sees it (manifest labels for
+the synthetic sets; documented semantic rules for the external slice):
 
-- 128 events: 25 malicious, 103 benign (**4.1x** benign-to-malicious ratio)
-- attack families: SSH brute force (two bursts, two attacker IPs), path
-  traversal, sudo abuse
-- tricky benign activity included on purpose: legitimate admin sudo
-  (`apt update`, `systemctl restart nginx`, ...), failed logins immediately
-  followed by successful ones (typos), and high-volume crawler traffic
-- all IPs are documentation-range (TEST-NET), never real hosts
+| Set | Origin | Events | Malicious | Benign |
+|---|---|---|---|---|
+| `samples/` | `scripts/generate_samples.py` (deterministic) | 128 | 25 | 103 |
+| `samples_holdout/` | `scripts/generate_holdout.py` (deterministic) | 127 | 29 | 98 |
+| `samples_external/` | SecRepo auth.log slice, CC BY 4.0 | 139 | 139 | 0 (detection-only) |
+
+- `samples/`: SSH brute force (two bursts, two attacker IPs), path
+  traversal, sudo abuse; tricky benign activity on purpose: legitimate
+  admin sudo, failed-then-successful typo pairs, high-volume crawler
+  traffic. All IPs are documentation-range (TEST-NET), never real hosts.
+- `samples_holdout/`: harder variants, held out from any tuning — slow
+  brute force spread over hours, encoded traversal (`%252e`, `%70`, `%5c`),
+  sudo via a renamed binary, credential stuffing with successful logins,
+  plus harder benign noise (monitoring scrapes, Googlebot, API clients).
+- `samples_external/`: one 11-minute window of a real 2014 server log —
+  a single-IP SSH enumeration burst. Detection-only: the window has no
+  successful logins, so FPR is n/a there. Provenance, license, and
+  labeling rules: [samples_external/README.md](samples_external/README.md).
 
 Regenerate and re-score:
 
 ```sh
-python scripts/generate_samples.py          # rewrites samples/
-python scripts/run_eval.py                  # both classifiers -> docs/results.md
-python scripts/run_eval.py --skip-llm       # fallback baseline only
+python scripts/generate_samples.py       # rewrites samples/
+python scripts/generate_holdout.py       # rewrites samples_holdout/
+python scripts/prepare_external.py       # re-slices samples_external/ (downloads the dataset once)
+python scripts/run_eval.py --corpus samples samples_holdout samples_external
+python scripts/run_eval.py --skip-llm    # fallback baseline only
 ```
 
-`run_eval.py` runs the same corpus through the rule-based fallback and the
-configured local model, scores both against the manifest labels, and writes
-the side-by-side report to `docs/results.md` plus per-event latency and token
-usage to `docs/results.json`. The committed results are in
-[docs/results.md](docs/results.md).
+`run_eval.py` replays each corpus through the rule-based fallback and the
+configured local model (separate passes; every decision labeled with the
+classifier that made it), scores both against the labels with strict rules
+(an unpromoted malicious event counts as a miss), and writes a
+side-by-side report with explicit miss lists to
+[docs/results.md](docs/results.md) plus per-event detail in
+`docs/results.json`. Methodology, labeling rules, and the one-shot
+discipline statement: [docs/eval-notes.md](docs/eval-notes.md).
 
 ## Project layout
 
@@ -152,18 +168,24 @@ src/sentinel/
   report.py     markdown report rendering
   replay.py     manifest-labeled corpus loader
   cli.py        sentinel replay / sentinel tail
-samples/        deterministic eval corpus + manifest.json
-scripts/        generate_samples.py, run_eval.py
-lab/            docker attack-replay lab (see lab/README.md)
-tests/          pytest suite (parsers, detector, classifiers, metrics, CLI)
-docs/results.md committed evaluation report
+samples/          deterministic eval corpus + manifest.json
+samples_holdout/  held-out corpus (harder variants, not tuned against)
+samples_external/ public-dataset slice (SecRepo, CC BY 4.0) + provenance README
+scripts/          generate_samples.py, generate_holdout.py, prepare_external.py, run_eval.py
+lab/              docker attack-replay lab (see lab/README.md)
+tests/            pytest suite (parsers, detector, classifiers, metrics, CLI)
+docs/results.md   committed evaluation report
+docs/eval-notes.md methodology, labeling rules, one-shot discipline
 ```
 
 ## Limitations
 
-- **Synthetic corpus.** The reported numbers come from a generated corpus,
-  not production traffic. They demonstrate the pipeline end to end; they are
-  not a benchmark against real SOC data and will not generalize as-is.
+- **Small corpora, one model.** Two synthetic corpora and one 11-minute
+  slice of a real 2014 log. The external slice is a single-IP burst (its
+  candidates are correlated) and contains no successful logins, so it
+  measures detection only. The numbers reflect one local model and a
+  not-adversarially-hardened prompt; they demonstrate the pipeline end to
+  end, not a benchmark against production SOC traffic.
 - **Replay MTTR is pipeline latency.** In replay mode "MTTR" measures
   ingest-to-decision time inside the process, not human or fleet response
   time.
