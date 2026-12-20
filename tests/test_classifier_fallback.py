@@ -49,6 +49,23 @@ def test_failed_then_success_is_typo_not_attack():
     assert "typo" in d.rationale
 
 
+def test_stuffing_success_amid_failures_is_not_typo():
+    """The v0.1.0 holdout miss: many usernames tried, then a success. The
+    success is the attacker getting in, never a typo."""
+    det = Detector()
+    ip = "198.51.100.24"
+    det.process(ssh_failed(ip=ip, user="svc_backup", ts=1000.0))
+    det.process(ssh_failed(ip=ip, user="svc_backup", ts=1005.0))
+    det.process(ssh_success(ip=ip, user="svc_backup", ts=1010.0))
+    det.process(ssh_failed(ip=ip, user="jmorales", ts=1015.0))
+    cand = _candidate(det, ssh_failed(ip=ip, user="tnguyen", ts=1020.0))
+    d = clf.decide(cand, [])
+    assert d.suspicious is True
+    assert d.action == "block_ip"
+    assert d.severity == "high"
+    assert "stuffing" in d.rationale
+
+
 def test_isolated_failure_is_benign():
     det = Detector()
     cand = _candidate(det, ssh_failed(ts=1000.0))

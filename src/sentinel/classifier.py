@@ -25,10 +25,14 @@ You receive one candidate security event: the promotion reasons the detector gav
 detector signals, and recent context events from the same source IP.
 
 Judge whether the candidate is malicious. Important nuances:
-- A failed SSH login followed shortly by a successful login from the same IP is
-  usually a typo, not an attack.
-- A burst of failures from one IP, or many different usernames from one IP, is
-  a brute-force / enumeration attack.
+- A failed SSH login followed shortly by a successful login from the same IP
+  is usually a typo, not an attack, but only when it involves one user or at
+  most two. Many distinct usernames tried from one IP (or a few neighboring
+  IPs in the same subnet) is credential stuffing, and a success among those
+  failures means the attacker obtained a valid credential: treat the pattern
+  as possible stuffing, never as a typo.
+- A burst of failures from one IP, or many different usernames from one IP,
+  is a brute-force / credential-stuffing attack.
 - Path traversal or sensitive-file requests are exploitation attempts.
 - sudo with dangerous commands (pipe-to-shell, reverse shells, disk wipes) is
   compromise; routine administrative sudo (package management, service control,
@@ -116,6 +120,33 @@ class RuleClassifier:
             return self._decide(
                 candidate, True, "critical", "kill_process",
                 "command matches dangerous patterns (pipe-to-shell, reverse shell, disk wipe)",
+            )
+
+        # 2b. Renamed privilege escalation: a sudo-like binary outside system
+        # directories. Without this branch the bare "sudo" reason reads as
+        # routine administration (the v0.1.0 holdout miss).
+        if "sudo_equivalent" in reasons:
+            return self._decide(
+                candidate, True, "critical", "kill_process",
+                "sudo-equivalent binary executed outside system directories",
+            )
+
+        # 3a. Credential stuffing: distinct-user cardinality, a success amid
+        # the failures, or repeat failures rotating across a /24. A success
+        # here is the attacker getting in, never a typo (v0.1.0 holdout miss).
+        if "credential_stuffing" in reasons:
+            sig = signals.get("credential_stuffing", {})
+            parts = [f"{sig.get('distinct_users', '?')} usernames in window"]
+            if sig.get("success_in_window"):
+                parts.append("success amid failures")
+            if sig.get("subnet_cross_ip_users", 0) >= 4:
+                parts.append(
+                    f"{sig['subnet_cross_ip_users']} usernames rotating "
+                    f"across {sig.get('subnet_ips', '?')} IPs"
+                )
+            return self._decide(
+                candidate, True, "high", "block_ip",
+                "credential stuffing: " + ", ".join(parts),
             )
 
         # 3. SSH credential attacks.

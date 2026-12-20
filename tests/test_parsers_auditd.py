@@ -18,6 +18,20 @@ def test_execve_pipes_to_shell():
     assert ev.timestamp == 1766145600.123
 
 
+RENAME_SUDO_EXECVE = (
+    'type=EXECVE msg=audit(1766145602.000:460): argc=3 '
+    'a0="/tmp/.cache/sud" a1="-u" a2="root" pid=9004 uid=1001'
+)
+
+
+def test_execve_argv_list_preserved():
+    """argv is kept as a list so the detector can inspect args individually."""
+    ev = auditd.parse_line(RENAME_SUDO_EXECVE)
+    assert ev is not None
+    assert ev.fields["argv"] == ["/tmp/.cache/sud", "-u", "root"]
+    assert ev.fields["command"] == "/tmp/.cache/sud -u root"
+
+
 def test_syscall_sudo_failed():
     ev = auditd.parse_line(SYSCALL_SUDO_NO)
     assert ev is not None

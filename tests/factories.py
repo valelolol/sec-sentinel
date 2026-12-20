@@ -38,8 +38,11 @@ def sudo(command="/usr/bin/apt update", ts=1000.0, user="vale", run_as="root", s
     return make_event("sudo", source_ip="", ts=ts, **fields)
 
 
-def execve(command="sh -c 'echo hi'", ts=1000.0, pid="9001"):
-    return make_event("execve", source_ip="", ts=ts, source="auditd", command=command, argc=3, pid=pid)
+def execve(command="sh -c 'echo hi'", ts=1000.0, pid="9001", argv=None):
+    fields = {"command": command, "argc": 3, "pid": pid}
+    if argv is not None:
+        fields["argv"] = argv
+    return make_event("execve", source_ip="", ts=ts, source="auditd", **fields)
 
 
 # ---------------------------------------------------------------------------

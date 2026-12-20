@@ -58,6 +58,7 @@ def parse_line(line: str, year: int | None = None) -> Event | None:
             raw=line,
             fields={
                 "command": " ".join(argv),
+                "argv": argv,
                 "argc": argc,
                 "pid": kv.get("pid"),
                 "uid": kv.get("uid"),
