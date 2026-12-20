@@ -685,7 +685,9 @@
             "rationale": "detector never promoted the event"
           }
         ]
-      }
+      },
+      "label": "samples_holdout (v1, pre-fix)",
+      "note": "Recorded at sentinel 0.1.0, before the round-2 fixes; its misses motivated them. This set is now seen and tuned against, so its scores are historical context, not an unbiased estimate. The clean holdout is samples_holdout_v2."
     },
     "samples_external": {
       "dir": "samples_external",
@@ -1193,7 +1195,8 @@
           }
         ],
         "llm": []
-      }
+      },
+      "note": "Recorded at sentinel 0.1.0. The round-2 detector changes do not exercise this slice's single-IP burst pattern, but the score on record predates them (see the discipline note in the appendix)."
     }
   }
 }

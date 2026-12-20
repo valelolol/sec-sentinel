@@ -220,7 +220,7 @@ def render_markdown(payload: dict) -> str:
         fb = c["runs"]["fallback"]
         llm = c["runs"].get("llm")
         lines.append(
-            f"| {name} | {c['events_total']} | {c['malicious']} | {c['benign']} "
+            f"| {c.get('label', name)} | {c['events_total']} | {c['malicious']} | {c['benign']} "
             f"| {fb['decisions']} "
             f"| {_pct(llm['detection_rate']) if llm else 'n/a'} "
             f"| {llm['fp'] if llm else 'n/a'} "
@@ -230,9 +230,10 @@ def render_markdown(payload: dict) -> str:
     lines += ["", "## Per-set detail", ""]
     for name in names:
         c = corpora[name]
+        lines += [f"### {c.get('label', name)}", ""]
+        if c.get("note"):
+            lines += [f"> **Note.** {c['note']}", ""]
         lines += [
-            f"### {name}",
-            "",
             _set_table(c["runs"]["fallback"], c["runs"].get("llm")),
             "",
             "#### Misses",
@@ -252,6 +253,9 @@ def main(argv=None) -> int:
                     help="corpus directories to evaluate (default: samples)")
     ap.add_argument("--out", default=str(REPO / "docs"), help="output directory")
     ap.add_argument("--skip-llm", action="store_true", help="only run the fallback classifier")
+    ap.add_argument("--no-merge", action="store_true",
+                    help="rebuild results from scratch instead of carrying forward "
+                         "previously recorded corpora")
     args = ap.parse_args(argv)
 
     cfg = Config.from_env(REPO / ".env")
@@ -266,6 +270,21 @@ def main(argv=None) -> int:
         use_llm = False
 
     corpora: dict[str, dict] = {}
+
+    # Carry forward corpora recorded in an existing results.json so a
+    # single-corpus run (e.g. the clean holdout) does not erase the record
+    # of earlier sets. Previous entries keep their original numbers,
+    # labels, and notes; --no-merge forces a full rebuild.
+    json_path = out_dir / "results.json"
+    if not args.no_merge and json_path.exists():
+        try:
+            prev = json.loads(json_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            print(f"WARNING: existing results.json unreadable ({exc}); "
+                  "starting fresh", file=sys.stderr)
+        else:
+            corpora.update(prev.get("corpora", {}))
+
     for name in args.corpus:
         d = REPO / name
         if not (d / "manifest.json").exists():
