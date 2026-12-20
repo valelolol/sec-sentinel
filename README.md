@@ -119,17 +119,26 @@ the synthetic sets; documented semantic rules for the external slice):
 | Set | Origin | Events | Malicious | Benign |
 |---|---|---|---|---|
 | `samples/` | `scripts/generate_samples.py` (deterministic) | 128 | 25 | 103 |
-| `samples_holdout/` | `scripts/generate_holdout.py` (deterministic) | 127 | 29 | 98 |
+| `samples_holdout/` (v1) | `scripts/generate_holdout.py` (deterministic) | 127 | 29 | 98 |
+| `samples_holdout_v2/` | `scripts/generate_holdout_v2.py` (seed 20261221) | 121 | 30 | 91 |
 | `samples_external/` | SecRepo auth.log slice, CC BY 4.0 | 139 | 139 | 0 (detection-only) |
 
 - `samples/`: SSH brute force (two bursts, two attacker IPs), path
   traversal, sudo abuse; tricky benign activity on purpose: legitimate
   admin sudo, failed-then-successful typo pairs, high-volume crawler
   traffic. All IPs are documentation-range (TEST-NET), never real hosts.
-- `samples_holdout/`: harder variants, held out from any tuning — slow
-  brute force spread over hours, encoded traversal (`%252e`, `%70`, `%5c`),
-  sudo via a renamed binary, credential stuffing with successful logins,
-  plus harder benign noise (monitoring scrapes, Googlebot, API clients).
+- `samples_holdout/` (v1): harder variants — slow brute force spread over
+  hours, encoded traversal (`%252e`, `%70`, `%5c`), sudo via a renamed
+  binary, credential stuffing with successful logins, plus harder benign
+  noise (monitoring scrapes, Googlebot, API clients). Run once at v0.1.0;
+  its misses then drove the round-2 fixes, so it now counts as a
+  seen/tuned set (see below).
+- `samples_holdout_v2/`: the clean holdout for the round-2 fixes. New
+  generator seed, new variants: double-encoded slashes and backslashes,
+  mixed-case encoded dots, full-hex targets, an overlong UTF-8 variant
+  (expected miss), a different renamed binary (`/var/tmp/.cache/dbsvc`),
+  and stuffing distributed across three source IPs (address rotation).
+  Run once after the fixes were final.
 - `samples_external/`: one 11-minute window of a real 2014 server log —
   a single-IP SSH enumeration burst. Detection-only: the window has no
   successful logins, so FPR is n/a there. Provenance, license, and
@@ -140,8 +149,10 @@ Regenerate and re-score:
 ```sh
 python scripts/generate_samples.py       # rewrites samples/
 python scripts/generate_holdout.py       # rewrites samples_holdout/
+python scripts/generate_holdout_v2.py    # rewrites samples_holdout_v2/
 python scripts/prepare_external.py       # re-slices samples_external/ (downloads the dataset once)
 python scripts/run_eval.py --corpus samples samples_holdout samples_external
+python scripts/run_eval.py --corpus samples_holdout_v2
 python scripts/run_eval.py --skip-llm    # fallback baseline only
 ```
 
@@ -153,6 +164,61 @@ side-by-side report with explicit miss lists to
 [docs/results.md](docs/results.md) plus per-event detail in
 `docs/results.json`. Methodology, labeling rules, and the one-shot
 discipline statement: [docs/eval-notes.md](docs/eval-notes.md).
+
+## What the eval taught us
+
+The eval loop caught three real problems that unit tests alone would not
+have, and each one changed how the pipeline works.
+
+**The timestamp bug.** The first `samples` run exposed a detector bug:
+rolling-window state was keyed to a single global high-water timestamp,
+so files ingested out of order (a log arriving later but containing older
+events) had those events pruned before they could be promoted. The fix
+was a per-IP high-water mark. Lesson: window state belongs to the stream
+it describes, not to a global clock.
+
+**The leakage fix.** A leakage audit checked every IP, username, path,
+and command in the corpora against the classifier prompt and the
+detector regexes. The prompt's sudo examples named commands that literally
+appeared in `samples`, which invited memorization instead of reasoning;
+they were rewritten as categories (package managers, service managers,
+file editors, ...). Lesson: the prompt is part of the eval surface, and
+examples that leak corpus content inflate scores while hiding real
+capability.
+
+**The holdout drop and what changed.** `samples` scored 100% detection
+with the LLM classifier; the first `samples_holdout` run dropped to
+48.3% with zero false positives. The drop was not noise, it named three
+concrete gaps:
+
+1. Encoded traversal (`%252e`, double encoding, backslash variants) never
+   matched, because the detector compared raw paths. It now URL-decodes
+   iteratively (up to three rounds, backslashes normalized) before
+   matching.
+2. A renamed sudo binary was invisible: the rule matched on the name
+   `sudo`. The detector now flags execution of a path-qualified binary
+   outside system directories carrying sudo-style flags, regardless of
+   name. The first version of that check over-matched routine admin
+   commands (`journalctl -u` and friends); the correction was to require
+   path qualification, so only binaries outside the system directories
+   are candidates.
+3. Credential stuffing read as typos: fail-fail-success from one IP looks
+   like a user mistyping a password. The detector now tracks distinct
+   username cardinality per IP and per /24 within the window (including
+   the distributed version, where usernames rotate across several IPs),
+   and the classifier prompt was rewritten so "many usernames, then a
+   success" is treated as possible stuffing; the typo reading is now
+   scoped to a single user.
+
+After those fixes, `samples_holdout` v1 counts as a seen/tuned set: its
+misses are exactly what the fixes target, so its scores are historical
+context, not an unbiased estimate. `samples_holdout_v2` (new seed, new
+variants) is the clean holdout: run once, scored once, reported honestly
+including misses. Two variants remain expected misses by design, the slow
+brute-force drip (each attempt isolated inside every detector window) and
+an overlong UTF-8 traversal (best-effort decoding cannot recover invalid
+byte sequences); they measure the limits of the current windows and
+decoder, not regressions.
 
 ## Project layout
 
@@ -169,9 +235,11 @@ src/sentinel/
   replay.py     manifest-labeled corpus loader
   cli.py        sentinel replay / sentinel tail
 samples/          deterministic eval corpus + manifest.json
-samples_holdout/  held-out corpus (harder variants, not tuned against)
+samples_holdout/  v1 held-out corpus (pre-fix; seen and tuned against)
+samples_holdout_v2/ clean holdout corpus (round-2 fixes, run once)
 samples_external/ public-dataset slice (SecRepo, CC BY 4.0) + provenance README
-scripts/          generate_samples.py, generate_holdout.py, prepare_external.py, run_eval.py
+scripts/          generate_samples.py, generate_holdout.py, generate_holdout_v2.py,
+                  prepare_external.py, run_eval.py
 lab/              docker attack-replay lab (see lab/README.md)
 tests/            pytest suite (parsers, detector, classifiers, metrics, CLI)
 docs/results.md   committed evaluation report

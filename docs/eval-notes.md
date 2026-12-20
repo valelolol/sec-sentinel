@@ -3,7 +3,8 @@
 | Set | Origin | Events | Malicious | Benign | Benign:malicious |
 |---|---|---|---|---|---|
 | `samples` | `scripts/generate_samples.py` (deterministic) | 128 | 25 | 103 | 4.12x |
-| `samples_holdout` | `scripts/generate_holdout.py` (deterministic) | 127 | 29 | 98 | 3.38x |
+| `samples_holdout` (v1) | `scripts/generate_holdout.py` (deterministic) | 127 | 29 | 98 | 3.38x |
+| `samples_holdout_v2` | `scripts/generate_holdout_v2.py` (seed 20261221) | 121 | 30 | 91 | 3.03x |
 | `samples_external` | SecRepo auth.log slice, CC BY 4.0 (see `samples_external/README.md`) | see table above | 139 | 0 | detection-only |
 
 All synthetic events use TEST-NET documentation IPs only. The external slice
@@ -21,10 +22,24 @@ unpromoted benign event counts as a true negative.
 
 ### Evaluation discipline
 
-* The held-out and external sets were each run **once** after all code was
-  final. No prompt, detector regex, or threshold was tuned against their
-  results.
-* Code changes made before the final run, and why:
+* `samples_holdout` (v1) was run **once**, at v0.1.0 (tag `v0.1.0`, commit
+  `c76e255`). Its misses were then used to target the round-2 fixes (URL-
+  decoded path matching, sudo-equivalent exec detection, credential-
+  stuffing signatures, and the path-qualification correction they forced).
+  v1 is therefore **seen and tuned against**: its scores are historical
+  context, not an unbiased estimate.
+* `samples_holdout_v2` is the clean holdout: a new generator seed and new
+  variants (new encodings, a different renamed binary, stuffing
+  distributed across three IPs). It is run **once**, after all round-2
+  code was final. No prompt, detector regex, or threshold was tuned
+  against its results.
+* `samples_external` was run once after all code was final, before the
+  round-2 fixes. The round-2 detector changes (decoding, sudo-equivalent
+  check, stuffing signatures) are path/authlog behaviors that the
+  external slice's single-IP burst does not exercise, but its score on
+  record predates them; re-running it would violate the same once-only
+  discipline, so it is reported as-is with that caveat.
+* Code changes made before the v1 run, and why:
   * per-IP high-water mark in the detector (bug found by the first
     `samples` run: a global max timestamp pruned out-of-order files);
   * the authlog parser learned the older bare `Invalid user X from IP`
