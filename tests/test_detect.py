@@ -112,3 +112,58 @@ def test_suspicious_execve_promotes():
 def test_benign_execve_not_promoted():
     det = Detector()
     assert det.process(execve(command="ls -la /tmp", ts=1000.0)) is None
+
+
+def test_double_encoded_traversal_promoted():
+    """%252e decodes to %2e, then to '.'; two rounds must reveal the traversal."""
+    det = Detector()
+    cand = det.process(http_request(ts=1000.0, path="/%252e%252e%252fetc/passwd"))
+    assert cand is not None
+    assert "suspicious_path" in cand.reasons
+    assert cand.signals["decoded_path"] == "/../etc/passwd"
+
+
+def test_backslash_encoded_traversal_promoted():
+    det = Detector()
+    cand = det.process(http_request(ts=1000.0, path="/..%5c..%5cboot.ini"))
+    assert cand is not None
+    assert "suspicious_path" in cand.reasons
+    assert cand.signals["decoded_path"] == "/../../boot.ini"
+
+
+def test_literal_backslash_traversal_promoted():
+    det = Detector()
+    cand = det.process(http_request(ts=1000.0, path=r"/..\..\windows\win.ini"))
+    assert cand is not None
+    assert "suspicious_path" in cand.reasons
+
+
+def test_partially_encoded_sensitive_path_promoted():
+    """'/etc/%70asswd' only matches after decoding the 'p'."""
+    det = Detector()
+    cand = det.process(http_request(ts=1000.0, path="/etc/%70asswd"))
+    assert cand is not None
+    assert "suspicious_path" in cand.reasons
+    assert cand.signals["decoded_path"] == "/etc/passwd"
+
+
+def test_mixed_case_encoding_still_promoted():
+    det = Detector()
+    cand = det.process(http_request(ts=1000.0, path="/%2E%2E%2fetc/shadow"))
+    assert cand is not None
+    assert "suspicious_path" in cand.reasons
+
+
+def test_benign_paths_never_decode_matched():
+    det = Detector()
+    for path in ("/index.html", "/healthz", "/api/v1/users", "/static/app.js", "/.."):
+        assert det.process(http_request(ts=1000.0, path=path)) is None, path
+
+
+def test_decode_is_bounded_and_safe():
+    """A pathological stack of encodings must not hang or raise."""
+    from sentinel.detect import decode_path
+
+    assert decode_path("%" + "25" * 50 + "2e")  # returns something, never raises
+    assert decode_path("%c0%ae%c0%ae/etc")  # overlong UTF-8, no exception
+    assert decode_path("") == ""
