@@ -98,6 +98,13 @@ def sudo_equivalent(prog: str, argv: list[str] | None = None) -> str | None:
     """
     if not prog or prog.startswith(_SYSTEM_BIN_DIRS):
         return None
+    # Only a path-qualified invocation says something about where the
+    # binary lives. A bare name resolved through PATH (e.g. "journalctl
+    # -u orders-api.service") carries no location signal, and flagging
+    # it would false-positive on ordinary admin tooling that happens to
+    # use a sudo-shaped flag.
+    if not prog.startswith(("/", "./", "../")):
+        return None
     args = argv[1:] if argv and len(argv) > 1 else []
     for arg in args:
         if arg in _SUDOISH_FLAGS or arg.startswith(_SUDOISH_FLAG_PREFIXES):

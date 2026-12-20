@@ -213,6 +213,30 @@ def test_non_system_binary_without_sudoish_args_not_flagged():
     ))
 
 
+def test_bare_name_with_sudoish_flag_not_flagged():
+    """A PATH-resolved bare name carries no location signal: 'journalctl
+    -u service' uses a sudo-shaped flag but is ordinary admin tooling,
+    and must not be judged a renamed sudo."""
+    det = Detector()
+    assert "sudo_equivalent" not in _reasons(det, execve(
+        command="journalctl -u orders-api.service -n 50",
+        argv=["journalctl", "-u", "orders-api.service", "-n", "50"],
+        ts=1000.0,
+    ))
+    cand = det.process(
+        sudo(command="journalctl -u orders-api.service -n 50", ts=1002.0)
+    )
+    assert cand is not None
+    assert "sudo" in cand.reasons
+    assert "sudo_equivalent" not in cand.reasons
+    # Relative-path invocations stay path-qualified and keep flagging.
+    assert "sudo_equivalent" in _reasons(det, execve(
+        command="./collect.sh --user=root",
+        argv=["./collect.sh", "--user=root"],
+        ts=1004.0,
+    ))
+
+
 def test_sudo_log_renamed_binary_flagged():
     """The v0.1.0 holdout miss: sudo log line with a renamed binary."""
     det = Detector()
