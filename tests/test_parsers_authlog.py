@@ -12,6 +12,10 @@ ACCEPTED_PW = "Dec 19 10:16:02 web-01 sshd[21460]: Accepted password for vale fr
 ACCEPTED_PUBKEY = "Dec 19 10:16:05 web-01 sshd[21461]: Accepted publickey for vale from 203.0.113.10 port 40131 ssh2"
 SUDO_CMD = "Dec 19 10:20:00 web-01 sudo: vale : TTY=pts/0 ; PWD=/home/vale ; USER=root ; COMMAND=/usr/bin/apt update"
 CRON_NOISE = "Dec 19 10:21:00 web-01 CRON[21500]: (root) CMD (cd / && run-parts --report /etc/cron.hourly)"
+# Older sshd format: bare enumeration attempt, no "Failed password ... port N" wrapper.
+INVALID_USER_BARE = "Dec  1 08:31:05 web-01 sshd[24765]: Invalid user test from 203.0.113.66"
+# Same attempt on a modern build must keep parsing via _FAILED_RE, not the bare form.
+FAILED_INVALID_MODERN = "Dec 19 10:15:35 web-01 sshd[21452]: Failed password for invalid user admin from 203.0.113.66 port 40124 ssh2"
 
 
 def _epoch(month, day, hh, mm, ss):
@@ -35,6 +39,41 @@ def test_failed_password_invalid_user():
     assert ev.event_type == "ssh_failed"
     assert ev.fields["user"] == "admin"
     assert ev.fields["invalid_user"] is True
+
+
+def test_invalid_user_bare_line():
+    """Older sshd builds emit 'Invalid user X from IP' with no port/wrapper."""
+    ev = authlog.parse_line(INVALID_USER_BARE, year=YEAR)
+    assert ev is not None
+    assert ev.event_type == "ssh_failed"
+    assert ev.fields["source_ip"] == "203.0.113.66"
+    assert ev.fields["user"] == "test"
+    assert ev.fields["invalid_user"] is True
+    # Space-padded day ("Dec  1") must still parse.
+    assert ev.timestamp == _epoch(12, 1, 8, 31, 5)
+
+
+def test_bare_form_does_not_shadow_failed_password_form():
+    """The 'Failed password for invalid user ...' line keeps parsing via
+    _FAILED_RE (port captured, invalid flag set) and is not double-counted."""
+    ev = authlog.parse_line(FAILED_INVALID_MODERN, year=YEAR)
+    assert ev is not None
+    assert ev.event_type == "ssh_failed"
+    assert ev.fields["user"] == "admin"
+    assert ev.fields["invalid_user"] is True
+    assert ev.fields["source_ip"] == "203.0.113.66"
+
+
+def test_preauth_companion_lines_not_parsed():
+    """Companion noise lines must stay unparsed (no double counting)."""
+    assert authlog.parse_line(
+        "Dec  1 08:31:05 web-01 sshd[24765]: input_userauth_request: invalid user test [preauth]",
+        year=YEAR,
+    ) is None
+    assert authlog.parse_line(
+        "Dec  1 08:31:02 web-01 sshd[24756]: Received disconnect from 203.0.113.66: 11: Bye Bye [preauth]",
+        year=YEAR,
+    ) is None
 
 
 def test_accepted_password():

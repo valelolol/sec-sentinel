@@ -6,6 +6,11 @@ Handles the classic syslog format::
     Dec 19 10:16:02 web-01 sshd[21460]: Accepted password for vale from 203.0.113.10 port 40130 ssh2
     Dec 19 10:20:00 web-01 sudo: vale : TTY=pts/0 ; PWD=/home/vale ; USER=root ; COMMAND=/usr/bin/apt update
 
+Older OpenSSH builds also emit bare enumeration attempts without the
+"Failed password ... port N ssh2" wrapper::
+
+    Dec  1 08:31:05 web-01 sshd[24765]: Invalid user test from 203.0.113.66
+
 Syslog timestamps carry no year; pass ``year`` explicitly (deterministic
 replay/tests) or accept the current-year default.
 """
@@ -35,6 +40,10 @@ _FAILED_RE = re.compile(
     r"sshd\[\d+\]: Failed (?:password|keyboard-interactive) for "
     r"(?P<invalid>invalid user )?(?P<user>\S+) from (?P<ip>\S+) port (?P<port>\d+)"
 )
+# Older sshd builds log enumeration attempts as a bare "Invalid user X from IP"
+# line (no "Failed password" wrapper, no port). Distinct from the
+# "Failed password for invalid user ..." form, which _FAILED_RE already covers.
+_INVALID_USER_RE = re.compile(r"sshd\[\d+\]: Invalid user (?P<user>\S+) from (?P<ip>\S+)")
 
 _ACCEPTED_RE = re.compile(
     r"sshd\[\d+\]: Accepted (?P<method>\w+) for (?P<user>\S+) from (?P<ip>\S+) port (?P<port>\d+)"
@@ -76,6 +85,21 @@ def parse_line(line: str, year: int | None = None) -> Event | None:
                 "source_ip": mf.group("ip"),
                 "user": mf.group("user"),
                 "invalid_user": bool(mf.group("invalid")),
+                "host": m.group("host"),
+            },
+        )
+
+    mi = _INVALID_USER_RE.search(rest)
+    if mi:
+        return Event(
+            source="authlog",
+            timestamp=ts,
+            event_type="ssh_failed",
+            raw=line,
+            fields={
+                "source_ip": mi.group("ip"),
+                "user": mi.group("user"),
+                "invalid_user": True,
                 "host": m.group("host"),
             },
         )

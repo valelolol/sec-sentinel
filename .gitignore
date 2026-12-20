@@ -29,6 +29,15 @@ build/
 *.log
 .DS_Store
 
+# eval corpora are committed data (small, auditable); generators in
+# scripts/ remain the canonical source for samples/ and samples_holdout/.
+!samples/*.log
+!samples_holdout/*.log
+!samples_external/*.log
+
+# downloaded third-party datasets (redistribute per their licenses; not committed)
+data/
+
 # --- dev environment / runtime output ---
 .venv/
 .pytest_cache/

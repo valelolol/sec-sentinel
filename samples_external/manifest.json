@@ -1,0 +1,567 @@
+{
+  "files": [
+    {
+      "path": "auth.log",
+      "source": "authlog",
+      "labels": {
+        "5": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "12": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "15": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "27": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "33": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "40": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "43": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "49": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "56": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "60": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "63": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "70": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "76": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "85": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "92": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "95": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "103": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "107": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "113": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "123": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "126": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "142": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "145": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "148": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "154": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "157": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "162": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "166": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "169": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "173": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "177": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "182": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "185": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "194": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "197": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "202": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "221": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "224": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "227": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "233": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "236": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "239": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "242": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "262": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "265": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "268": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "271": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "282": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "285": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "288": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "291": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "294": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "297": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "310": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "314": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "317": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "320": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "323": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "333": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "336": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "339": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "342": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "345": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "364": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "367": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "370": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "373": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "397": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "400": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "403": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "437": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "440": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "443": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "446": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "487": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "490": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "493": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "496": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "499": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "504": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "507": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "510": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "513": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "516": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "519": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "522": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "525": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "528": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "531": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "534": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "590": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "593": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "596": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "599": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "602": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "605": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "608": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "611": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "614": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "617": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "620": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "623": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "626": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "629": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "632": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "635": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "728": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "731": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "734": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "737": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "740": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "743": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "746": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "749": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "755": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "758": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "764": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "767": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "770": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "773": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "776": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "779": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "1000": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "1003": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "1006": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "1009": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "1012": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "1015": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "1018": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "1021": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "1024": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "1027": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "1030": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "1033": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "1040": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "1047": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "1050": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "1062": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        },
+        "1068": {
+          "label": "malicious",
+          "attack": "ssh_bruteforce"
+        }
+      }
+    }
+  ],
+  "note": "External slice: SecRepo auth.log (CC BY 4.0), window Dec 1 08:30:00-08:40:59, byte-identical lines. Labels mark bare 'Invalid user X from IP' enumeration attempts as malicious (ssh_bruteforce); all other lines are unlabeled noise. No successful logins in the window: detection-only slice, FPR n/a. See samples_external/README.md for full provenance."
+}

@@ -1,0 +1,4 @@
+type=EXECVE msg=audit(1797744755:101): argc=3 a0="/tmp/.cache/sud" a1="-u" a2="root" pid=30024 uid=1001
+type=EXECVE msg=audit(1797725700:102): argc=3 a0="ls" a1="-la" a2="/tmp" pid=30033 uid=1000
+type=EXECVE msg=audit(1797727500:103): argc=2 a0="cat" a1="/var/log/nginx/access.log" pid=30034 uid=33
+type=EXECVE msg=audit(1797729300:104): argc=3 a0="systemctl" a1="status" a2="nginx" pid=30035 uid=0
